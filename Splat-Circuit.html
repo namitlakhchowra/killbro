@@ -112,21 +112,51 @@ select{max-width:100%}.sheet label{font:13px monospace;color:#ccbadc}
 #notice,.fx{text-shadow:2px 3px #171f16;color:#fff2c3}.blast:before{background:radial-gradient(circle,#fff7d2,#e8ac4e 50%,#a26b32)}.blast:after{border-color:#fff2cf}
 .field{background:#697763}.scene{image-rendering:auto}
 @media(max-height:480px){.head{padding:4px}.sheet h2{font-size:22px}}
+.sheet{background-color:#202d22;background-image:linear-gradient(#101b13a8,#101b13d9),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='290' height='174'%3E%3Cpath fill='%23556641' d='M0 16h32V0h54v23h22v31H68v18H41V56H0zM151 98h34V75h47v26h31v30h-64v26h-48z'/%3E%3Cpath fill='%237e774d' d='M125 0h41v18h36v21h-52v20h-32V34h7zM0 98h21V81h35v25h38v27H61v15H0z'/%3E%3Cpath fill='%230b140b' d='M219 0h71v39h-21v27h-26V39h-24zM85 78h49v30h-22v34h28v32H93v-24H72v-27h21v-19h-8z'/%3E%3C/svg%3E")}
+.head h1,.sheet h2,#notice{font-family:Stencil,"Stencil Std",Impact,"Arial Black",system-ui,sans-serif;text-transform:uppercase;font-weight:1000;line-height:1.06;mask-image:linear-gradient(black 0 47%,transparent 47% 52%,black 52%)}
+.head h1:before{display:none}.head h1{border-left:6px solid #eba84b;padding-left:10px}
+.sheet h2{font-size:clamp(24px,3vw,40px)}
+.sheet .eyebrow,.sheet .section{font:700 11px monospace;letter-spacing:.14em;color:#f8ca7c}
+.sheet .section{display:block;margin-top:15px}.sheet .choices{margin:7px 0}
+#levels,#modes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+#modes{grid-template-columns:repeat(5,minmax(0,1fr))}
+#setup button{font-size:clamp(11px,1vw,13px);padding:10px 1px}
+.sheet #hint,.sheet #rules{font-size:13px;margin:6px 0 14px}
+.sheet #summary:empty{display:none}
+#report{border-block:1px solid #ccc69570;padding:15px 0;color:#f7c46e;font:bold 16px monospace;letter-spacing:.08em}
+#report b{display:block;color:#fff4d8;font:900 42px/1.1 system-ui}
+#field.counting #notice:before{display:block;content:"FIELD EXERCISE   /   STAND BY";font:700 13px monospace;letter-spacing:.18em;margin-bottom:12px}
+#field.counting #notice{font-size:clamp(60px,12vw,130px);mask-image:none}
+#weather{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:-1}
+#weather div{position:absolute;inset:0}
+#night{background:radial-gradient(ellipse at 82% 23%,#a9c4e92e,transparent 20%),linear-gradient(#05132ded,#0a1e37a8 55%,#071827c7)}
+#night:before{content:'';position:absolute;inset:0 0 74%;background:radial-gradient(1px 1px at 12% 28%,white,transparent),radial-gradient(1.4px 1.4px at 64% 67%,white,transparent);background-size:107px 61px,151px 99px}
+#weather .mist,#weather .cloud{right:-100%;background:radial-gradient(ellipse 17% 7% at 12% 57%,#fff6da6b,transparent),radial-gradient(ellipse 15% 9% at 35% 62%,#fdf7dc55,transparent);background-size:50% 100%;animation:drift 31s linear infinite}
+#weather .cloud{background-image:radial-gradient(ellipse 13% 3% at 22% 13%,#ffffff80,transparent),radial-gradient(ellipse 23% 4% at 31% 15%,#ffffff70,transparent),radial-gradient(ellipse 22% 5% at 75% 28%,#fff8e856,transparent);animation-duration:48s;animation-direction:reverse}
+#weather #rain{inset:-40px;background:repeating-linear-gradient(105deg,transparent 0 16px,#eefaff47 17px,transparent 18px 37px);mask-image:repeating-linear-gradient(15deg,black 0 7px,transparent 10px 36px);animation:rain .48s linear infinite}
+@keyframes drift{to{transform:translateX(-50%)}}
+@keyframes rain{to{transform:translate(-9.58px,35.73px)}}
+.field.paused #weather div{animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){#weather div{animation:none!important}#rain{display:none}}
+@media(max-width:940px){#modes{display:flex}#setup button{flex:auto;padding:9px 4px}#levels{grid-template-columns:repeat(2,1fr)}}
+@media(max-height:520px){.sheet .section{margin-top:5px}.sheet #hint,.sheet #rules{margin:4px 0}#levels{display:flex;flex-wrap:wrap}}
 </style></head><body><div class="wrap"><main>
 <header class="head"><h1>Balidaan</h1>
 <div class="stats"><div><span class="meta">SCORE</span><b class="value" id="points">0000</b></div><div><span class="meta" id="unit">TIME</span><b class="value" id="time">30s</b></div><div><span class="meta">BEST</span><b class="value" id="best">0000</b></div></div>
 <div class="tools"><button id="pause" hidden>Pause</button><button id="mute" aria-pressed="true">Sound on</button></div></header>
 <div class="cab"><section class="field" id="field" aria-label="Play area"><canvas class="scene" id="scene"></canvas>
+<div id="weather" aria-hidden="true"><div class="cloud"></div><div class="mist"></div><div id="night" style="opacity:0"></div><div id="rain" hidden></div></div>
 <div id="meter" hidden></div><span id="tag" class="frame-tag" hidden></span><span id="combo" class="frame-tag" hidden></span>
 
 <div id="aim" hidden></div><div id="notice" role="status"></div>
 <div class="panel" style="z-index:10" id="panel"><div class="sheet">
 <div class="eyebrow" id="kicker">INDIAN ARMY  /  FIELD EXERCISE</div><h2 id="title">Select drill</h2>
 <div id="setup"><div id="modes" class="choices"></div><p id="rules"></p>
+<span class="section">DIFFICULTY</span><div class="choices" id="levels" role="group" aria-label="Difficulty"></div><p id="hint"></p>
 <label>Terrain <select id="themes"></select></label>
 <p>Tap photos. Gold doubles points. Blue adds time or a life. Skip red × cards. Tap the robot repeatedly to clear its health bar.</p>
 <label><input type="checkbox" id="full" checked> Full screen</label></div>
-<p id="summary"></p><div class="choices"><button class="go" id="start">▶ Play</button><button id="back" hidden>Modes</button><button id="finish" hidden>End round</button></div>
+<div id="report" hidden>★ ★ ★<b id="total"></b><span id="record"></span></div><p id="summary"></p><div class="choices"><button class="go" id="start">▶ Play</button><button id="back" hidden>Modes</button><button id="finish" hidden>End round</button></div>
 </div></div></section></div></main></div>
 <script>
 const $=id=>document.getElementById(id), field=$('field');
@@ -170,6 +200,34 @@ function backdrop(){
   for(let i=0;i<24;i++){g.moveTo(cx,cy);g.lineTo(cx+r*Math.cos(i*Math.PI/12),cy+r*Math.sin(i*Math.PI/12))}g.stroke();circle(cx,cy,r*.15,'#172f73')
  }
 }
+let ambience=null,weatherBuffer;
+function syncWeather(){
+ const playing=state==='play';
+ $('rain').hidden=!playing||theme!==2;
+ if(!playing||!elapsed)$('night').style.opacity='0';
+ if(ambience){ambience.stop();ambience.disconnect();ambience=null}
+ if(!playing||muted)return;
+ prepareShot();
+ if(!audioContext)return;
+ const ctx=audioContext,rate=ctx.sampleRate;
+ // A seamless noise bed with wind gusts, rainfall and distant thunder.
+ if(!weatherBuffer||weatherBuffer.wet!==(theme===2)){
+  const wet=theme===2,buffer=ctx.createBuffer(1,rate*12,rate),data=buffer.getChannelData(0);
+  let wind=0,bass=0,drop=0;
+  for(let i=0;i<data.length;i++){
+   const t=i/rate,n=Math.random()*2-1;
+   wind+=.046*(n-wind);bass+=.009*(wind-bass);
+   const gust=.09+.044*Math.sin(t*Math.PI/3)+.021*Math.sin(t*Math.PI*5/6);
+   const age=t-5,rumble=age>0?Math.min(1,age*7)*Math.exp(-age*.94):0;
+   drop=Math.random()<90/rate?.033:drop*.996;
+   const rain=wet?(n*(.017+drop)+bass*rumble*.85):0;
+   data[i]=(wind*gust+rain)*Math.min(1,t*8,(12-t)*8)
+  }
+  weatherBuffer={wet,buffer}
+ }
+ ambience=ctx.createBufferSource();ambience.buffer=weatherBuffer.buffer;ambience.loop=true;
+ ambience.connect(ctx.destination);ambience.start()
+}
 let shotBuffer;
 function prepareShot(){
  try{
@@ -208,13 +266,25 @@ const modes={
  Precision:'30 seconds · Each miss costs 250 points. A red card costs 350.',
  Zen:'Untimed · Relaxed photos and gold bonuses. Pause to end your round.'
 };
-const scenes=['Himalayan ridge','Thar dunes','Alpine forest','Ladakh dusk'];
+const scenes=['Himalayan ridge','Thar dunes','Alpine forest · Storm','Ladakh dusk'];
 let theme=0,mode='Classic',state='menu',audioContext,muted=false,targets=[],last=0,
  score=0,best=0,streak=0,hits=0,shots=0,longest=0,lives=3,remaining=30,elapsed=0,
  wave=0,slow=0,freeze=0,delay=0,noticeTime=0,nextBoss=0,bossActive=false,spawnIndex=0;
 const timed=()=>mode!=='Zen'&&mode!=='Survival';
 const duration=()=>mode==='Blitz'?15:30;
-const key=()=>mode==='Classic'?'splatCircuitBest':'splatCircuitBest'+mode;
+const levels={
+ Recruit:{size:1.43,speed:.52,life:1.76,hp:2,slow:3,hint:'Large cards, slow movement and extra time.'},
+ Soldier:{size:1.21,speed:.74,life:1.32,hp:4,slow:2.5,hint:'Balanced pace with room to react.'},
+ Commando:{size:1,speed:1,life:1,hp:7,slow:1.6,hint:'Original challenge with fast cards and short windows.'},
+ Elite:{size:.8,speed:1.15,life:.85,hp:9,slow:1.2,hint:'Small cards with changing speed and direction.'}
+};
+let difficulty='Soldier',level=levels.Soldier;
+const key=()=>difficulty==='Commando'?'splatCircuitBest'+(mode==='Classic'?'':mode):'balidaan:'+mode+':'+difficulty;
+function chooseLevel(name){
+ difficulty=name;level=levels[name];
+ for(const b of $('levels').children)b.setAttribute('aria-pressed',b.textContent===name);
+ write('hint',level.hint);selectMode(mode)
+}
 const pad=n=>String(n).padStart(4,'0');
 const write=(id,v)=>{if($(id).textContent!==String(v))$(id).textContent=v};
 const animate=(el,frames,ms)=>{if(!reduced.matches)el.animate?.(frames,{duration:ms,easing:'ease-out'})};
@@ -237,14 +307,24 @@ function selectMode(name){
 for(const name of Object.keys(modes)){
  const b=document.createElement('button');b.textContent=name;b.onclick=()=>selectMode(name);$('modes').append(b)
 }
+for(const name of Object.keys(levels)){
+ const b=document.createElement('button');b.textContent=name;b.onclick=()=>chooseLevel(name);$('levels').append(b)
+}
 scenes.forEach((name,i)=>$('themes').add(new Option(name,i)));
 $('themes').onchange=()=>{theme=Number($('themes').value);backdrop()};
 
-new ResizeObserver(backdrop).observe(field);backdrop();selectMode(mode);
+new ResizeObserver(backdrop).observe(field);backdrop();chooseLevel(difficulty);
 function clearCards(){for(const t of targets)t.el.remove();targets=[]}
 function hideAim(){$('aim').hidden=true;field.classList.remove('aiming')}
 function showScreen(next){
- state=next;backdrop();
+ state=next;backdrop();syncWeather();
+ field.classList.toggle('paused',next==='pause');
+ field.classList.toggle('counting',next==='play'&&delay>0);
+ $('report').hidden=next!=='done';
+ if(next==='done'){
+  write('total',pad(score));write('record',score>best?'NEW PERSONAL BEST':'POINTS');
+  animate($('report'),[{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'none'}],420)
+ }
  const playing=next==='play',menu=next==='menu',paused=next==='pause';
  $('panel').hidden=playing;
  $('setup').hidden=!menu;$('back').hidden=menu;$('finish').hidden=!paused;
@@ -253,9 +333,9 @@ function showScreen(next){
  for(const t of targets)t.el.hidden=!playing;
  if(!playing){
   hideAim();write('notice','');noticeTime=0;$('panel').scrollTop=0;
-  write('kicker',menu?'BALIDAAN / ARCADE':mode.toUpperCase()+' / '+scenes[theme].toUpperCase());
-  write('title',menu?'Select drill':paused?'Paused':score>best?'New best!':'Round over');
-  write('summary',menu?'':paused?'Your round is on hold.':score+' points · '+hits+' hits · '+(shots?Math.round(100*hits/shots):0)+'% accuracy · '+longest+' best streak');
+  write('kicker',menu?'INDIAN ARMY / FIELD EXERCISE':difficulty.toUpperCase()+' / '+mode.toUpperCase()+' / '+scenes[theme].toUpperCase());
+  write('title',menu?'Select drill':paused?'On hold':score>0&&lives>0&&remaining<=0?'Mission complete':'Drill ended');
+  write('summary',menu?'':paused?'Your round is on hold.':hits+' hits · '+(shots?Math.round(100*hits/shots):0)+'% accuracy · '+longest+' best streak');
   write('start',menu?'▶ Play '+mode:paused?'▶ Resume':'▶ Play again');
  }
  hud();
@@ -285,7 +365,7 @@ function begin(){
 }
 $('start').onclick=begin;
 $('pause').onclick=()=>{if(state==='play')showScreen('pause')};
-$('mute').onclick=()=>{muted=!muted;write('mute',muted?'Sound off':'Sound on');$('mute').setAttribute('aria-pressed',!muted)};
+$('mute').onclick=()=>{muted=!muted;syncWeather();write('mute',muted?'Sound off':'Sound on');$('mute').setAttribute('aria-pressed',!muted)};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)$('pause').click()});
 document.addEventListener('keydown',e=>{
  if(e.repeat||e.metaKey||e.ctrlKey||e.altKey)return;
@@ -300,7 +380,7 @@ function spawn(slot,kind){
   spawnIndex++;
   kind=spawnIndex%5===0?'gold':mode==='Zen'?'photo':spawnIndex%6===0&&!targets.some(t=>t.kind==='decoy')?'decoy':spawnIndex%11===0&&(!timed()||remaining<duration()+2)?'clock':'photo';
  }
- const boss=kind==='boss',hp=boss?Math.min(12,7+wave):1;
+ const boss=kind==='boss',hp=boss?Math.min(level.hp+5,level.hp+wave):1;
  el.className='tile '+kind;img.alt='';img.draggable=false;
  img.src=boss?robot:deck[(spawnIndex+offset)%deck.length];el.append(img,bar);
  const label={gold:'2×',clock:timed()?'+1s':'+1 ♥',decoy:'× SKIP',boss:'ROBOT',photo:''}[kind];
@@ -308,7 +388,7 @@ function spawn(slot,kind){
  el.setAttribute('aria-label',label||'Photo');
  const speed=mode==='Zen'?.34:Math.min(1.85,.74+.21*wave+(mode==='Blitz'?.45:0));
  const life=boss?7:mode==='Zen'?Infinity:kind==='decoy'?1.6:Math.max(1.15,2.65-wave*.41-(mode==='Blitz'?.6:0));
- const t={slot,el,bar,kind,hp,max:hp,age:0,life,speed,phase:Math.random()*6.28};
+ const t={slot,el,bar,kind,hp,max:hp,age:0,life:kind==='photo'||kind==='gold'||kind==='clock'?life*level.life:life,speed:speed*level.speed,phase:Math.random()*6.28};
  targets.push(t);field.append(el);position(t);animate(el,[{opacity:.5,scale:.92},{opacity:1,scale:1}],120)
 }
 let offset=0;
@@ -318,10 +398,11 @@ function fill(){
 function position(t){
  const w=field.clientWidth,h=field.clientHeight-48,n=count(),wide=w>h;
  const cw=wide?w/n:w,ch=wide?h:h/n,boss=t.kind==='boss';
- const size=Math.max(1,Math.min(cw-14,ch-14,boss?158:mode==='Zen'?124:Math.max(64,120-12*wave-(mode==='Blitz'?18:0))));
+ const size=Math.max(1,Math.min(cw-14,ch-14,level.size*(boss?158:mode==='Zen'?124:Math.max(64,120-12*wave-(mode==='Blitz'?18:0)))));
  const p=t.phase+(reduced.matches?0:t.age*t.speed*(boss?1.65:2.5));
- const x=(wide?t.slot*cw:0)+cw/2+Math.max(0,cw-size-14)*.49*Math.sin(p);
- const y=48+(wide?0:t.slot*ch)+ch/2+Math.max(0,ch-size-14)*.48*Math.sin(p*(boss?2:1.39));
+ const curve=difficulty==='Elite'&&!reduced.matches?.44*Math.sin(t.age*6.2+t.phase*3)+.23*Math.sin(t.age*10.7+t.phase):0;
+ const x=(wide?t.slot*cw:0)+cw/2+Math.max(0,cw-size-14)*.49*Math.sin(p+curve);
+ const y=48+(wide?0:t.slot*ch)+ch/2+Math.max(0,ch-size-14)*.48*Math.sin(p*(boss?2:1.39)-curve);
  Object.assign(t.el.style,{width:size+'px',left:x+'px',top:y+'px'});
  t.bar.style.transform='scaleX('+(boss?t.hp/t.max:1-t.age/t.life)+')';
  if(boss) t.el.lastElementChild.textContent='HP '+t.hp+'/'+t.max;
@@ -341,11 +422,13 @@ function advance(dt){
  if(delay>0){
   const prev=Math.min(3,Math.ceil(delay/.7));delay=Math.max(0,delay-dt);
   const number=Math.min(3,Math.ceil(delay/.7));
-  if(number!==prev||!$('notice').textContent)announce(number||'GO!',number?.7:.38);
-  if(!delay){offset=Math.floor(Math.random()*deck.length);fill()}
+  if(number!==prev||!$('notice').textContent)announce(number||'BEGIN',number?.7:.38);
+  if(!delay){field.classList.toggle('counting',false);offset=Math.floor(Math.random()*deck.length);fill()}
   return
  }
  elapsed+=dt;
+ const cycle=timed()?Math.min(1,elapsed/duration()):.5-.5*Math.cos(elapsed*Math.PI/45);
+ $('night').style.opacity=String(Math.min(1,Math.max(0,(cycle-.16)*1.36)));
  if(timed()&&(remaining-=dt)<=0){remaining=0;finish();return}
  const next=mode==='Zen'?0:Math.min(mode==='Survival'?Infinity:2,Math.floor(elapsed/(mode==='Blitz'?5:10)));
  if(next!==wave){
@@ -388,7 +471,7 @@ function tap(e){
  if(t.kind==='clock'){if(timed())remaining++;else lives++}
  if(t.kind==='boss'&&!t.hp)points+=500;
  if([5,10,20].includes(streak)){
-  slow=1.6;points+=streak*25;announce(streak+'× SLOW MO');
+  slow=level.slow;points+=streak*25;announce(streak+'× SLOW MO');
   if(!reduced.matches)for(let i=0;i<32;i++){
    const spark=document.createElement('i'),a=Math.PI*i/16;
    spark.className='drop';
