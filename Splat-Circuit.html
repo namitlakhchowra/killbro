@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#171e16"><title>Balidaan · Mountain Division</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#171e16"><title>Balidaan · Mountain Division</title>
 <style>
 *{box-sizing:border-box}html{background:#171e16;color:#fffcdf;font-family:system-ui,sans-serif}body{margin:0;min-height:100svh;background-image:radial-gradient(#332a44 1px,transparent 1px);background-size:10px 10px}button{font:inherit;color:inherit;cursor:pointer}button:focus-visible{outline:3px solid white;outline-offset:4px}.wrap{max-width:1112px;margin:auto;padding:0 32px}.mast{height:76px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #494055}.brand,.sound,.legend,.meta,.value,.frame-tag,.cta,.again{font-family:ui-monospace,'Courier New',monospace;font-weight:800}.brand{display:flex;align-items:center;gap:12px;letter-spacing:-1.5px;font-size:23px}.brand i{font-style:normal;color:#a8f295}.brand canvas{width:34px;image-rendering:pixelated}.sound,.again{border:1px solid #64536d;background:#221e32;padding:9px 13px;font-size:13px;border-radius:4px}.sound:hover,.again:hover{background:#393046}.sound span{color:#a8f295}.head{display:flex;align-items:end;justify-content:space-between;gap:15px;margin:28px 0 16px}h1{font-size:clamp(33px,4vw,52px);line-height:1;margin:0;font-weight:950;text-transform:uppercase;letter-spacing:-.065em}.head p{margin:9px 0 0;color:#c5b8c9;font-size:16px}.stats{display:flex;gap:clamp(20px,4vw,58px);padding:0 8px 1px 0}.meta{display:block;color:#c2aec3;font-size:12px;letter-spacing:.12em}.value{display:block;font-size:25px;margin-top:4px;line-height:1;color:#ffef96}.stats>div:first-child .value{color:#aff3a5}.cab{border:2px solid #806b86;border-radius:8px;background:#30283e;padding:9px;box-shadow:0 6px 0 #0c0b14}.field{height:clamp(365px,52vh,540px);position:relative;overflow:hidden;background:#89598f;isolation:isolate;touch-action:manipulation}.scene{width:100%;height:100%;position:absolute;inset:0;image-rendering:pixelated;z-index:-1}.field.active{cursor:crosshair}.frame-tag{position:absolute;top:14px;left:15px;background:#241e38;color:#fff0ce;padding:5px 8px;font-size:12px;letter-spacing:.06em;pointer-events:none}.frame-tag:before{content:'';display:inline-block;width:7px;height:7px;background:#ffa982;margin-right:8px}.field.active .frame-tag:before{background:#b4f694}.intro{position:absolute;left:7%;top:50%;transform:translateY(-43%);text-shadow:4px 4px 0 #372447}.intro h2{margin:0 0 20px;font-family:Impact,'Arial Black',system-ui,sans-serif;font-weight:1000;font-size:clamp(50px,6.8vw,90px);line-height:.88;letter-spacing:-.06em;text-transform:uppercase;color:#fff6d2;-webkit-text-stroke:1px #382647;paint-order:stroke fill;text-shadow:4px 4px 0 #392442,6px 6px 0 #392442}.intro h2 em{font-style:normal;color:#e2bc72}.cta{background:#b5f49c;border:2px solid #31213e;box-shadow:4px 4px 0 #382442;color:#221b2d;padding:12px 18px;text-transform:uppercase;letter-spacing:.03em;font-size:15px}.cta:hover{background:#d7ffc5}.cta:active{transform:translate(2px,2px);box-shadow:2px 2px 0 #382442}.result{font-weight:800;font-size:17px;margin:0 0 14px;display:table;background:#2e233d;padding:4px 8px;text-shadow:none}.bot{position:absolute;width:clamp(112px,17vw,207px);padding:0;border:0;background:transparent;left:76%;top:49%;transform:translate(-50%,-50%);cursor:inherit}.paint-icon{color:#b5f49c;font-size:32px}#card{display:grid;place-items:center;aspect-ratio:1;background:#ffefd3;border:4px solid #fff4df;border-bottom-width:9px;border-radius:3px;box-shadow:4px 5px 0 #382442;rotate:4deg;overflow:hidden}#photo{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none;background:#352a3a}#empty{font-size:clamp(36px,8vw,80px);color:#5f4c6c}.bot.idle #card{animation:bob 2.6s ease-in-out infinite}.bot:disabled{opacity:1}.active .bot{width:clamp(62px,8vw,98px)}@keyframes bob{50%{transform:translateY(-9px)}}.under{display:flex;justify-content:space-between;align-items:center;margin:16px 2px}.legend{font-size:13px;color:#cfc0d1;display:flex;align-items:center;gap:9px}.key{background:#322a41;border:1px solid #69576e;border-bottom-width:3px;border-radius:4px;color:#f4e6da;padding:4px 8px}.again{padding:6px 10px}.fx{position:absolute;pointer-events:none;font:bold 19px ui-monospace,monospace;color:#d3ffab;text-shadow:2px 2px #392442;animation:pop .55s ease-out forwards}.drop{position:absolute;pointer-events:none;animation:scatter .38s ease-out forwards}@keyframes pop{to{transform:translateY(-30px);opacity:0}}@keyframes scatter{to{transform:translate(var(--dx),var(--dy));opacity:0}}[hidden]{display:none!important}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}@media(max-width:650px){.wrap{padding:0 14px}.mast{height:59px}.brand{font-size:20px}.head{display:block;margin:22px 0 12px}.stats{margin-top:18px;justify-content:space-between}.value{font-size:21px}.field{height:clamp(320px,52svh,440px)}.cab{padding:5px}.intro{left:6%}.intro h2{font-size:clamp(43px,10vw,62px)}.bot{left:79%;width:25%}.under{gap:8px}.legend{font-size:12px}.sound{padding:7px 8px}.again{font-size:12px}}@media(prefers-reduced-motion:reduce){.bot.idle #card{animation:none}.fx,.drop{animation-duration:.1s}}
 .frame-tag{z-index:1}.active #card{rotate:0deg;border-width:2px 2px 5px}.active .bot{touch-action:manipulation}.lineup{display:flex;gap:4px;align-items:center;margin-left:auto;margin-right:10px}.lineup img{width:32px;height:32px;object-fit:cover;border:2px solid #ffecca;border-radius:2px}@media(max-width:540px){.lineup img{width:22px;height:22px}.lineup{gap:2px;margin-right:2px}.under{flex-wrap:wrap}}
@@ -189,7 +189,27 @@ button:focus-visible,select:focus-visible{outline:2px solid #fff3c8;outline-offs
 }
 @media(prefers-reduced-motion:reduce){#bossIntro b{animation:none}}
 .field.introducing :is(#notice,#tag,#combo,#aim,#meter){visibility:hidden}
-#guard{position:absolute;z-index:8;bottom:6px;left:50%;transform:translateX(-50%);width:min(94%,400px);height:54px;background:#14252c;color:#d5f7ff;border:2px solid #90e9ff;box-shadow:0 3px 0 #06141c;font:900 14px system-ui;touch-action:none;cursor:pointer;overflow:hidden;padding:0}
+/* Keep the shield in its own row, outside the clipped play area. */
+html,body{overflow:hidden}
+.wrap{height:var(--visible-height,100vh);padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+.head{flex:none}
+.cab,.field{min-width:0;min-height:0}
+#guard{position:relative;align-self:center;flex:none;margin:6px 0 10px;width:min(94%,440px);height:56px;appearance:none;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;background:#14252c;color:#d5f7ff;border:2px solid #90e9ff;box-shadow:0 3px 0 #06141c;font:900 14px system-ui;touch-action:none;cursor:pointer;overflow:hidden;padding:0}
+#guard>*{pointer-events:none}
+@media(pointer:coarse),(max-width:740px){
+ #guard{height:64px;font-size:17px;border-radius:10px}
+ #guard #guardHint{font-size:12px}
+ .head{padding:6px 3%;gap:6px}
+ .wordmark small{display:none}
+ .tools button{min-height:40px}
+ #themes{font-size:16px}
+}
+@media(max-height:480px){
+ #guard{height:50px;margin:4px 0 6px}
+ .head{padding:3px 2%}
+ .stats{min-width:0}
+ .tools button{padding:6px;min-height:34px}
+}
 #guard span{display:block;font:700 11px monospace;color:#fff1c5}
 #guard i{position:absolute;bottom:0;left:0;width:100%;height:5px;transform-origin:left;background:#ff995c}
 #guard[aria-pressed=true]{background:#09556d;box-shadow:0 0 22px #73e6ff}
@@ -252,7 +272,6 @@ button:focus-visible,select:focus-visible{outline:2px solid #fff3c8;outline-offs
 <div id="aim" hidden></div><div id="notice" role="status"></div>
 <div id="bossIntro" role="status" hidden><b>IT'S YOUR BOY</b></div>
 <div id="orb" hidden></div>
-<button id="guard" hidden aria-pressed="false"><b id="guardLabel">HOLD SHIELD</b><span id="guardHint" aria-live="polite"></span><i id="impact"></i></button>
 <div class="panel" style="z-index:10" id="panel"><div class="sheet">
 <div class="eyebrow" id="kicker"></div><h2 id="title">Select drill</h2><blockquote id="quote"><p id="quoteText"></p></blockquote>
 <div id="setup"><div id="modes" class="choices"></div><p id="rules"></p>
@@ -262,7 +281,9 @@ button:focus-visible,select:focus-visible{outline:2px solid #fff3c8;outline-offs
 <p>Tap photos. Blue armour takes two taps. Wait for cover to slide away. Skip red × cards. Gold doubles points. Keep a streak for up to 4× points.</p></div>
 <div id="report" hidden>★ ★ ★<b id="total"></b><span id="record"></span></div><p id="summary"></p><div class="choices"><button class="go" id="start">▶ Play</button><button id="back" hidden>Modes</button><button id="finish" hidden>End round</button></div>
 </div></div>
-</section></div></main></div>
+</section></div>
+<button id="guard" hidden aria-pressed="false"><b id="guardLabel">HOLD SHIELD</b><span id="guardHint" aria-live="polite"></span><i id="impact"></i></button>
+</main></div>
 <script>
 const $=id=>document.getElementById(id), field=$('field');
 function backdrop(){
@@ -471,6 +492,17 @@ for(const name of Object.keys(levels)){
 scenes.forEach((name,i)=>$('themes').add(new Option(name,i)));
 $('themes').onchange=()=>{theme=Number($('themes').value);backdrop();setTerrainWeather()};
 
+// Mobile browser chrome can change the visible height without rotating the device.
+if(window.visualViewport){
+ const viewport=window.visualViewport;
+ const fitViewport=()=>{
+  if(Math.abs(viewport.scale-1)<.01)
+   document.documentElement.style.setProperty('--visible-height',Math.floor(viewport.height)+'px');
+ };
+ viewport.addEventListener('resize',fitViewport);
+ window.addEventListener('resize',fitViewport);
+ fitViewport();
+}
 new ResizeObserver(backdrop).observe(field);backdrop();chooseLevel(difficulty);showMotto(0);
 function clearCards(){for(const t of targets)t.el.remove();targets=[]}
 function hideAim(){$('aim').hidden=true;field.classList.remove('aiming')}
@@ -607,7 +639,7 @@ function fill(){
  for(let i=0;i<count();i++)if(!targets.some(t=>t.slot===i))spawn(i,bossActive?'boss':null)
 }
 function position(t){
- const w=field.clientWidth,h=field.clientHeight-48-(t.kind==='boss'?66:0),n=count(),wide=w>h;
+ const w=field.clientWidth,h=Math.max(1,field.clientHeight-48),n=count(),wide=w>h;
  const cw=wide?w/n:w,ch=wide?h:h/n,boss=t.kind==='boss';
  const normalSize=level.size*(mode==='Zen'?124:Math.max(64,120-12*wave));
  // Reserve the border, health track and caption outside the portrait.
@@ -663,7 +695,7 @@ function resetBoss(){
 guard.addEventListener('pointerdown',e=>{
  if(e.button!==0||guardPointer!==null)return;
  e.preventDefault();e.stopPropagation();
- guardPointer=e.pointerId;guard.setPointerCapture(e.pointerId);syncGuard();
+ guardPointer=e.pointerId;guard.setPointerCapture?.(e.pointerId);syncGuard();
 });
 for(const type of ['pointerup','pointercancel','lostpointercapture'])guard.addEventListener(type,e=>{
  if(e.pointerId===guardPointer){guardPointer=null;syncGuard()}
@@ -686,7 +718,7 @@ function launchOrb(){
 function drawOrb(){
  const progress=1-flight;
  orb.style.left=(launchX*flight+.5*progress)*100+'%';
- orb.style.top=(launchY*field.clientHeight*flight+(field.clientHeight-60)*progress)+'px';
+ orb.style.top=(launchY*field.clientHeight*flight+(field.clientHeight-10)*progress)+'px';
  $('impact').style.transform='scaleX('+progress+')';
 }
 function advanceBoss(dt){
@@ -711,7 +743,7 @@ function advance(dt){
  if(introTime){
   introTime=Math.max(0,introTime-dt);
   $('bossIntro').style.setProperty('--intro-progress',(introTime/introDuration-1)+'s');
-  if(!introTime){bossActive=true;fill();launchOrb();hud()}
+  if(!introTime){bossActive=true;syncGuard();fill();launchOrb();hud()}
   return;
  }
  if(delay>0){
