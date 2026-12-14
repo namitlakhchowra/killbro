@@ -263,7 +263,7 @@ html,body{overflow:hidden}
 @media(min-width:601px){.selecting #levels{grid-template-columns:repeat(4,minmax(0,1fr))}}
 </style></head><body><div class="wrap"><main>
 <header class="head"><div class="wordmark"><h1>Balidaan</h1><small id="hudMotto">SERVICE BEFORE SELF</small></div>
-<div class="stats"><div><span class="meta">SCORE</span><b class="value" id="points">0000</b></div><div><span class="meta" id="unit">TIME</span><b class="value" id="time">30s</b></div><div><span class="meta">BEST</span><b class="value" id="best">0000</b></div></div>
+<div class="stats"><div><span class="meta">SCORE</span><b class="value" id="points">0000</b></div><div><span class="meta" id="unit">TIME</span><b class="value" id="time">17s</b></div><div><span class="meta">BEST</span><b class="value" id="best">0000</b></div></div>
 <div class="tools"><button id="pause" hidden>Pause</button><button id="mute" aria-pressed="true">Sound on</button></div></header>
 <div class="cab"><section class="field" id="field" aria-label="Play area"><canvas class="scene" id="scene"></canvas>
 <div id="weather" aria-hidden="true"><div class="cloud"></div><div class="mist"></div><div id="night" style="opacity:0"></div><div id="rain" hidden></div><div id="snow"></div><div id="dust" hidden></div></div>
@@ -422,13 +422,13 @@ deck.push(...originalPhotos);
 const cardImages=new Map();
 let cardsReady=false;
 const modes={
- Classic:'30 seconds · Survive the final wave, then defeat the boss before time runs out.',
+ Classic:'17 seconds of waves, then an untimed boss fight. You have 3 lives. Hold the shield to block, then release to attack.',
  Survival:'Three lives · Miss a tap or let a photo escape and lose one. Each wave gets faster.',
  Zen:'Untimed · Relaxed photos and gold bonuses. Pause to end your round.'
 };
 const scenes=['Himalayan ridge','Thar dunes','Alpine forest · Storm','Ladakh dusk'];
 let theme=0,mode='Classic',state='menu',audioContext,muted=false,targets=[],last=0,
- score=0,best=0,streak=0,hits=0,shots=0,longest=0,lives=3,remaining=30,elapsed=0,
+ score=0,best=0,streak=0,hits=0,shots=0,longest=0,lives=3,remaining=17,elapsed=0,
  wave=0,slow=0,freeze=0,delay=0,noticeTime=0,nextBoss=0,bossActive=false,spawnIndex=0;
 // Army motto: https://cdnbbsr.s3waas.gov.in/s3kv05cbca2c533189f5e9f0567c39d948/uploads/2024/11/20241106100.pdf#page=23
 // IMA motto: https://www.pib.gov.in/newsite/PrintRelease.aspx?lang=2&reg=48&relid=146129
@@ -445,12 +445,12 @@ function showMotto(i){
  write('quoteText','“'+q+'”');
  write('hudMotto',q.length>46?'COUNTRY COME FIRST':q.toUpperCase());
 }
-let finale=false,bossDefeated=false;
-const bossSeconds=13,finalWaveSeconds=5;
+let finale=false,bossDefeated=false,introTime=0;
+const finalWaveSeconds=5;
 const comboFactor=()=>Math.min(4,1+Math.floor(streak/5));
 const bossPhase=t=>t.hp/t.max<=1/3?3:t.hp/t.max<=2/3?2:1;
 const timed=()=>mode!=='Zen'&&mode!=='Survival';
-const duration=()=>30;
+const duration=()=>12+finalWaveSeconds;
 const levels={
  Recruit:{size:1.43,speed:.52,life:1.76,hp:2,slow:3,hint:'Large cards, slow movement and extra time.'},
  Soldier:{size:1.21,speed:.74,life:1.32,hp:4,slow:2.5,hint:'Balanced pace with room to react.'},
@@ -469,8 +469,10 @@ const write=(id,v)=>{if($(id).textContent!==String(v))$(id).textContent=v};
 const animate=(el,frames,ms)=>{if(!reduced.matches)el.animate?.(frames,{duration:ms,easing:'ease-out'})};
 function hud(){
  write('points',pad(score));write('best',pad(best));
- write('unit',mode==='Survival'?'LIVES':mode==='Zen'?'ZEN':'TIME');
- write('time',mode==='Survival'?'♥ '+lives:mode==='Zen'?'∞':Math.ceil(remaining)+'s');
+ const showLives=mode==='Survival'||bossActive||introTime>0||(mode==='Classic'&&state==='done');
+ write('unit',showLives?'LIVES':mode==='Zen'?'ZEN':'TIME');
+ write('time',showLives?'♥ '+lives:mode==='Zen'?'∞':Math.ceil(remaining)+'s');
+ $('meter').hidden=state!=='play'||!timed()||showLives;
  $('meter').style.transform='scaleX('+Math.min(1,remaining/duration())+')';
  $('meter').style.background=remaining<=5?'#ff8985':'#e2bc72';
  write('tag',bossActive?'BOSS · '+bossPhase(targets[0]||{hp:1,max:1}):finale?'FINAL WAVE':mode==='Zen'?'ZEN':'WAVE '+(wave+1));
@@ -526,8 +528,8 @@ function showScreen(next){
  const playing=next==='play',menu=next==='menu',paused=next==='pause';
  $('panel').hidden=playing;
  $('panel').classList.toggle('selecting',menu);
- $('setup').hidden=!menu;$('back').hidden=menu;$('finish').hidden=!paused;
- $('pause').hidden=!playing;$('meter').hidden=!playing||!timed();$('tag').hidden=!playing;
+ $('setup').hidden=!menu;$('back').hidden=menu;$('finish').hidden=!paused||bossActive||introTime>0;
+ $('pause').hidden=!playing;$('tag').hidden=!playing;
  field.classList.toggle('active',playing);
  for(const t of targets)t.el.hidden=!playing;
  if(!playing){
@@ -628,7 +630,7 @@ function spawn(slot,kind){
  el.setAttribute('aria-label',label||'Photo');
  const speed=mode==='Zen'?.34:Math.min(1.85,.74+.21*wave);
  const life=mode==='Zen'?Infinity:kind==='decoy'?1.6:Math.max(1.15,2.65-wave*.41);
- const lifetime=boss?bossSeconds:kind==='decoy'?life:life*level.life*(finale?.8:1)+(kind==='armour'?.75:0);
+ const lifetime=boss?Infinity:kind==='decoy'?life:life*level.life*(finale?.8:1)+(kind==='armour'?.75:0);
  const t={slot,el,bar,kind,hp,max:hp,age:0,life:lifetime,speed:speed*level.speed,phase:Math.random()*6.28,travel:0,coverTime:0,covered:false};
  t.shutter=kind==='photo'&&!finale&&mode!=='Zen'&&spawnIndex%3===0&&!targets.some(other=>other.shutter);
  if(t.shutter)el.classList.add('shutter');
@@ -664,7 +666,7 @@ function replace(t){
   bossDefeated=t.hp===0;finish();return;
  }
  t.el.remove();targets=targets.filter(x=>x!==t);
- if(t.kind==='boss'){resetBoss();announce(t.hp?'Boss escaped!':'Boss cleared!');nextBoss=mode==='Survival'?elapsed+12:Infinity}
+ if(t.kind==='boss'){resetBoss();announce('Boss cleared!');nextBoss=elapsed+12}
  fill()
 }
 function miss(decoy=false){
@@ -673,7 +675,7 @@ function miss(decoy=false){
 }
 const guard=$('guard'),orb=$('orb');
 const introDuration=2.2;
-let introTime=0,flight=0,cooldown=0,guardPointer=null,spaceHeld=false,launchX=0,launchY=0;
+let flight=0,cooldown=0,guardPointer=null,spaceHeld=false,launchX=0,launchY=0;
 const guarding=()=>spaceHeld||guardPointer!==null;
 function syncGuard(){
  const live=state==='play'&&bossActive;
@@ -732,9 +734,9 @@ function advanceBoss(dt){
  cooldown=1.32-.14*bossPhase(targets[0]);
  if(guarding()){score+=100;announce('BLOCKED +100',.55)}
  else{
-  if(mode==='Survival')miss();
-  else{streak=0;score=Math.max(0,score-250)}
-  if(state==='play')announce(mode==='Survival'?'HIT −1 LIFE':'HIT −250',.55);
+  streak=0;
+  if(--lives<=0){finish();return}
+  announce('HIT −1 LIFE',.55);
  }
  $('impact').style.transform='scaleX(0)';syncGuard();
 }
@@ -756,14 +758,14 @@ function advance(dt){
  elapsed+=dt;
  const cycle=timed()?Math.min(1,elapsed/duration()):.5-.5*Math.cos(elapsed*Math.PI/45);
  $('night').style.opacity=String(Math.min(1,Math.max(0,(cycle-.16)*1.36)));
- if(timed()&&(remaining-=dt)<=0){remaining=0;finish();return}
+ if(timed()&&!bossActive)remaining=Math.max(0,remaining-dt);
  const next=mode==='Zen'?0:Math.min(mode==='Survival'?Infinity:2,Math.floor(elapsed/(timed()?6:10)));
- const bossDue=timed()?remaining<=bossSeconds:mode==='Survival'&&elapsed>=nextBoss;
+ const bossDue=timed()?remaining===0:mode==='Survival'&&elapsed>=nextBoss;
  if(!bossActive&&bossDue){
   clearCards();finale=false;introTime=introDuration;hideAim();noticeTime=0;write('notice','');
-  $('bossIntro').style.setProperty('--intro-progress','0s');syncGuard();return
+  $('bossIntro').style.setProperty('--intro-progress','0s');syncGuard();hud();return
  }
- if(timed()&&!bossActive&&!finale&&remaining<=bossSeconds+finalWaveSeconds){
+ if(timed()&&!bossActive&&!finale&&remaining<=finalWaveSeconds){
   clearCards();finale=true;wave=2;fill();announce('FINAL WAVE',.72);hud();return
  }
  if(next!==wave&&!finale&&!bossActive){
