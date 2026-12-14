@@ -95,7 +95,6 @@ select{max-width:100%}.sheet label{font:13px monospace;color:#ccbadc}
 .head{border-bottom:2px solid #988958;padding:12px 3%}
 .head h1,.sheet h2,#notice{font-family:Impact,'Arial Narrow',system-ui,sans-serif;font-style:normal;letter-spacing:.035em;font-weight:950}
 .head h1{color:#efe5c9;display:flex;align-items:center;gap:12px}
-.head h1:before{content:'';width:29px;height:30px;background:linear-gradient(#eca14e 33%,#fffbeb 33% 66%,#45945c 66%);clip-path:polygon(0 0,100% 0,100% 65%,50% 100%,0 65%)}
 .meta{color:#bbbda9}.value,.stats>div:first-child .value{color:#f6d696}
 .panel{background:linear-gradient(90deg,#101c15aa,transparent 84%)}
 .sheet{background:repeating-linear-gradient(135deg,#ffffff03 0 1px,transparent 1px 5px),#19241bf5;border-radius:2px;border:1px solid #968f70;border-top:4px solid #dda14d;box-shadow:0 12px 35px #10170f70}
@@ -117,7 +116,7 @@ select{max-width:100%}.sheet label{font:13px monospace;color:#ccbadc}
 @media(max-height:480px){.head{padding:4px}.sheet h2{font-size:22px}}
 .sheet{background-color:#202d22;background-image:linear-gradient(#101b13a8,#101b13d9),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='290' height='174'%3E%3Cpath fill='%23556641' d='M0 16h32V0h54v23h22v31H68v18H41V56H0zM151 98h34V75h47v26h31v30h-64v26h-48z'/%3E%3Cpath fill='%237e774d' d='M125 0h41v18h36v21h-52v20h-32V34h7zM0 98h21V81h35v25h38v27H61v15H0z'/%3E%3Cpath fill='%230b140b' d='M219 0h71v39h-21v27h-26V39h-24zM85 78h49v30h-22v34h28v32H93v-24H72v-27h21v-19h-8z'/%3E%3C/svg%3E")}
 .head h1,.sheet h2,#notice{font-family:Stencil,"Stencil Std",Impact,"Arial Black",system-ui,sans-serif;text-transform:uppercase;font-weight:1000;line-height:1.06;mask-image:linear-gradient(black 0 47%,transparent 47% 52%,black 52%)}
-.head h1:before{display:none}.head h1{border-left:6px solid #eba84b;padding-left:10px}
+.head h1{border-left:6px solid #eba84b;padding-left:10px}
 .sheet h2{font-size:clamp(24px,3vw,40px)}
 .sheet .eyebrow,.sheet .section{font:700 11px monospace;letter-spacing:.14em;color:#f8ca7c}
 .sheet .section{display:block;margin-top:15px}.sheet .choices{margin:7px 0}
@@ -128,6 +127,14 @@ select{max-width:100%}.sheet label{font:13px monospace;color:#ccbadc}
 .sheet #summary:empty{display:none}
 #report{border-block:1px solid #ccc69570;padding:15px 0;color:#f7c46e;font:bold 16px monospace;letter-spacing:.08em}
 #report b{display:block;color:#fff4d8;font:900 42px/1.1 system-ui}
+#panel[data-result="failed"] #title{color:#ffa28a}
+#panel[data-result="success"] #title{color:#c5ef9d}
+@media(prefers-reduced-motion:no-preference){
+ #panel[data-result] .sheet{animation:resultIn .55s ease-out both}
+ #panel[data-result] #title{animation:resultIn .6s .18s ease-out both}
+ #panel[data-result] :is(#quote,#report,#summary,.choices){animation:resultIn .45s .65s ease-out both}
+}
+@keyframes resultIn{from{opacity:0;transform:translateY(18px) scale(.96)}to{opacity:1;transform:none}}
 #field.counting #notice:before{display:block;content:"FIELD EXERCISE   /   STAND BY";font:700 13px monospace;letter-spacing:.18em;margin-bottom:12px}
 #field.counting #notice{font-size:clamp(60px,12vw,130px);mask-image:none}
 #weather{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:-1}
@@ -205,6 +212,35 @@ button:focus-visible,select:focus-visible{outline:2px solid #fff3c8;outline-offs
 @media(max-width:740px){.wordmark small{font-size:9px;margin-left:12px;max-width:190px}.head h1{font-size:clamp(18px,6vw,24px)}#quote{margin:4px 0 8px}.sheet .section{margin-top:9px}}
 @media(max-height:480px){.wordmark{display:none}}
 @media(prefers-reduced-motion:reduce){#topomap:before,#weather #snow,#weather #dust{animation:none!important}}
+
+/* Full-page drill selection */
+#panel.selecting{padding:0;display:block;background:linear-gradient(#0c1914c9,#111e16e0 62%,#0c1712ed)}
+.selecting .sheet{
+ width:100%;max-width:none;min-height:100%;margin:0;border:0;box-shadow:none;background:none;
+ display:flex;flex-direction:column;justify-content:center;
+ padding:clamp(16px,4dvh,58px) max(5vw,(100% - 1080px)/2);
+}
+.selecting #kicker:empty{display:none}
+.selecting #title{font-size:clamp(30px,4.6vw,64px);margin:0 0 8px}
+.selecting #quote{background:none;margin:0 0 clamp(12px,3dvh,34px)}
+.selecting #quote p{font-size:clamp(13px,1.3vw,17px)}
+.selecting #levels,.selecting #modes{display:grid;gap:clamp(6px,1vw,14px)}
+.selecting #setup button{padding:clamp(12px,2dvh,22px) 2px;font-size:clamp(13px,1.4vw,18px)}
+.selecting #setup p{font-size:clamp(13px,1.2vw,16px);line-height:1.45;margin:9px 0 0}
+.selecting .section{margin-top:clamp(16px,3dvh,36px)}
+.settings{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+ margin:clamp(16px,3dvh,34px) 0 12px;border-top:1px solid #dac28a55;padding-top:16px}
+.settings label{display:flex;align-items:center;gap:9px;font-size:14px;min-width:0}
+.settings select{min-width:0}
+.settings input{width:18px;height:18px;accent-color:#e4c37e;margin:0}
+.selecting .sheet>.choices{margin:clamp(14px,3dvh,30px) 0 0}
+.selecting #start{padding:clamp(14px,2dvh,22px)}
+@media(max-width:600px){
+ .selecting .sheet{padding:18px 4vw}
+ .settings label:first-child,.settings select{flex:1 1 auto}
+ .settings label:first-child{flex-basis:100%}
+}
+@media(min-width:601px){.selecting #levels{grid-template-columns:repeat(4,minmax(0,1fr))}}
 </style></head><body><div class="wrap"><main>
 <header class="head"><div class="wordmark"><h1>Balidaan</h1><small id="hudMotto">SERVICE BEFORE SELF</small></div>
 <div class="stats"><div><span class="meta">SCORE</span><b class="value" id="points">0000</b></div><div><span class="meta" id="unit">TIME</span><b class="value" id="time">30s</b></div><div><span class="meta">BEST</span><b class="value" id="best">0000</b></div></div>
@@ -221,9 +257,9 @@ button:focus-visible,select:focus-visible{outline:2px solid #fff3c8;outline-offs
 <div class="eyebrow" id="kicker"></div><h2 id="title">Select drill</h2><blockquote id="quote"><p id="quoteText"></p></blockquote>
 <div id="setup"><div id="modes" class="choices"></div><p id="rules"></p>
 <span class="section">DIFFICULTY</span><div class="choices" id="levels" role="group" aria-label="Difficulty"></div><p id="hint"></p>
-<label>Terrain <select id="themes"></select></label>
-<p>Tap photos. Blue armour takes two taps. Wait for cover to slide away. Skip red × cards. Gold doubles points. Keep a streak for up to 4× points.</p>
+<div class="settings"><label>Terrain <select id="themes"></select></label>
 <label><input type="checkbox" id="full" checked> Full screen</label></div>
+<p>Tap photos. Blue armour takes two taps. Wait for cover to slide away. Skip red × cards. Gold doubles points. Keep a streak for up to 4× points.</p></div>
 <div id="report" hidden>★ ★ ★<b id="total"></b><span id="record"></span></div><p id="summary"></p><div class="choices"><button class="go" id="start">▶ Play</button><button id="back" hidden>Modes</button><button id="finish" hidden>End round</button></div>
 </div></div>
 </section></div></main></div>
@@ -290,14 +326,6 @@ function backdrop(){
  }
  for(let i=0;i<Math.min(10000,w*10);i++){
   const x=rand()*w,y=h*(.77+rand()*.23);g.fillStyle=rand()<.48?'#e2d3ac24':'#14231d35';g.fillRect(x,y,1+rand()*4,1+rand()*2)
- }
- if(state!=='play'){
-  const x=w*.69,y=h*.24,u=Math.min(w*.19,h*.31);
-  g.fillStyle='#242f25';g.fillRect(x-3,y-6,5,h*.68);circle(x,y-6,5,'#d5ae66');
-  for(let i=0;i<3;i++){g.fillStyle=['#ef933d','#fffcee','#268444'][i];g.fillRect(x,y+i*u*2/9,u,u*2/9+1)}
-  const cx=x+u/2,cy=y+u/3,r=u*.096;circle(cx,cy,r,'#172f73');circle(cx,cy,r*.89,'#fffcee');
-  g.strokeStyle='#172f73';g.lineWidth=u*.006;g.beginPath();
-  for(let i=0;i<24;i++){g.moveTo(cx,cy);g.lineTo(cx+r*Math.cos(i*Math.PI/12),cy+r*Math.sin(i*Math.PI/12))}g.stroke();circle(cx,cy,r*.15,'#172f73')
  }
 }
 let ambience=null,weatherBuffer;
@@ -373,7 +401,7 @@ deck.push(...originalPhotos);
 const cardImages=new Map();
 let cardsReady=false;
 const modes={
- Classic:'30 seconds · Beat the boss, then face a five-second final wave.',
+ Classic:'30 seconds · Survive the final wave, then defeat the boss before time runs out.',
  Survival:'Three lives · Miss a tap or let a photo escape and lose one. Each wave gets faster.',
  Zen:'Untimed · Relaxed photos and gold bonuses. Pause to end your round.'
 };
@@ -396,7 +424,8 @@ function showMotto(i){
  write('quoteText','“'+q+'”');
  write('hudMotto',q.length>46?'COUNTRY COME FIRST':q.toUpperCase());
 }
-let finale=false;
+let finale=false,bossDefeated=false;
+const bossSeconds=13,finalWaveSeconds=5;
 const comboFactor=()=>Math.min(4,1+Math.floor(streak/5));
 const bossPhase=t=>t.hp/t.max<=1/3?3:t.hp/t.max<=2/3?2:1;
 const timed=()=>mode!=='Zen'&&mode!=='Survival';
@@ -455,12 +484,16 @@ function showScreen(next){
  field.classList.toggle('paused',next==='pause');
  field.classList.toggle('counting',next==='play'&&delay>0);
  $('report').hidden=next!=='done';
+ const mission=next==='done'&&mode==='Classic';
+ if(mission)$('panel').dataset.result=bossDefeated?'success':'failed';
+ else delete $('panel').dataset.result;
  if(next==='done'){
   write('total',pad(score));write('record',score>best?'NEW PERSONAL BEST':'POINTS');
-  animate($('report'),[{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'none'}],420)
+  if(!mission)animate($('report'),[{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'none'}],420)
  }
  const playing=next==='play',menu=next==='menu',paused=next==='pause';
  $('panel').hidden=playing;
+ $('panel').classList.toggle('selecting',menu);
  $('setup').hidden=!menu;$('back').hidden=menu;$('finish').hidden=!paused;
  $('pause').hidden=!playing;$('meter').hidden=!playing||!timed();$('tag').hidden=!playing;
  field.classList.toggle('active',playing);
@@ -468,7 +501,7 @@ function showScreen(next){
  if(!playing){
   hideAim();write('notice','');noticeTime=0;$('panel').scrollTop=0;
   write('kicker',menu?'':difficulty.toUpperCase()+' / '+mode.toUpperCase()+' / '+scenes[theme].toUpperCase());
-  write('title',menu?'Select drill':paused?'On hold':score>0&&lives>0&&remaining<=0?'Mission complete':'Drill ended');
+  write('title',menu?'Select drill':paused?'On hold':mission?(bossDefeated?'Mission success':'Mission failed'):'Drill ended');
   write('summary',menu?'':paused?'Your round is on hold.':hits+' hits · '+(shots?Math.round(100*hits/shots):0)+'% accuracy · '+longest+' best streak');
   write('start',menu?'▶ Play '+mode:paused?'▶ Resume':'▶ Play again');
  }
@@ -492,7 +525,7 @@ function begin(){
  }
  if(state!=='pause'){
   clearCards();score=shots=hits=longest=streak=wave=elapsed=slow=freeze=spawnIndex=0;
-  finale=bossActive=false;lives=3;remaining=duration();delay=2.1;nextBoss=12;
+  bossDefeated=finale=bossActive=false;lives=3;remaining=duration();delay=2.1;nextBoss=12;
   prepareShot();
  }
  showScreen('play');last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop)
@@ -563,7 +596,7 @@ function spawn(slot,kind){
  el.setAttribute('aria-label',label||'Photo');
  const speed=mode==='Zen'?.34:Math.min(1.85,.74+.21*wave);
  const life=mode==='Zen'?Infinity:kind==='decoy'?1.6:Math.max(1.15,2.65-wave*.41);
- const lifetime=boss?13:kind==='decoy'?life:life*level.life*(finale?.8:1)+(kind==='armour'?.75:0);
+ const lifetime=boss?bossSeconds:kind==='decoy'?life:life*level.life*(finale?.8:1)+(kind==='armour'?.75:0);
  const t={slot,el,bar,kind,hp,max:hp,age:0,life:lifetime,speed:speed*level.speed,phase:Math.random()*6.28,travel:0,coverTime:0,covered:false};
  t.shutter=kind==='photo'&&!finale&&mode!=='Zen'&&spawnIndex%3===0&&!targets.some(other=>other.shutter);
  if(t.shutter)el.classList.add('shutter');
@@ -595,6 +628,9 @@ function position(t){
  t.bar.hidden=mode==='Zen'
 }
 function replace(t){
+ if(t.kind==='boss'&&mode==='Classic'){
+  bossDefeated=t.hp===0;finish();return;
+ }
  t.el.remove();targets=targets.filter(x=>x!==t);
  if(t.kind==='boss'){resetBoss();announce(t.hp?'Boss escaped!':'Boss cleared!');nextBoss=mode==='Survival'?elapsed+12:Infinity}
  fill()
@@ -690,12 +726,13 @@ function advance(dt){
  $('night').style.opacity=String(Math.min(1,Math.max(0,(cycle-.16)*1.36)));
  if(timed()&&(remaining-=dt)<=0){remaining=0;finish();return}
  const next=mode==='Zen'?0:Math.min(mode==='Survival'?Infinity:2,Math.floor(elapsed/(timed()?6:10)));
- if(timed()&&!finale&&remaining<=5){
-  clearCards();resetBoss();finale=true;wave=2;fill();announce('FINAL WAVE',.72);hud();return
- }
- if(mode!=='Zen'&&!finale&&!bossActive&&elapsed>=nextBoss){
-  clearCards();introTime=introDuration;hideAim();noticeTime=0;write('notice','');
+ const bossDue=timed()?remaining<=bossSeconds:mode==='Survival'&&elapsed>=nextBoss;
+ if(!bossActive&&bossDue){
+  clearCards();finale=false;introTime=introDuration;hideAim();noticeTime=0;write('notice','');
   $('bossIntro').style.setProperty('--intro-progress','0s');syncGuard();return
+ }
+ if(timed()&&!bossActive&&!finale&&remaining<=bossSeconds+finalWaveSeconds){
+  clearCards();finale=true;wave=2;fill();announce('FINAL WAVE',.72);hud();return
  }
  if(next!==wave&&!finale&&!bossActive){
   wave=next;showMotto(wave);announce('WAVE '+(wave+1));fill();
