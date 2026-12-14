@@ -171,6 +171,16 @@ button:focus-visible,select:focus-visible{outline:2px solid #fff3c8;outline-offs
 .boss strong{font-size:clamp(11px,9cqw,22px);letter-spacing:.02em}
 .armour strong{font-size:clamp(11px,16cqw,20px)}
 .tile.shutter{overflow:hidden}
+#bossIntro{position:absolute;inset:0;z-index:9;display:grid;align-content:center;justify-items:center;gap:12px;text-align:center;padding:12px;background:radial-gradient(ellipse,#253326ef,#080f0afc);color:#fff3d1;pointer-events:none}
+#bossIntro b{font:900 clamp(26px,min(8vw,10vh),76px)/1 Impact,system-ui;color:#ffda84;text-shadow:0 4px #654821}
+#bossIntro small{font:bold 13px monospace;letter-spacing:.16em;color:#ffac82}
+#bossIntro p{max-width:400px;margin:0;font:600 clamp(13px,2.3vh,19px)/1.4 system-ui}
+#guard{position:absolute;z-index:8;bottom:6px;left:50%;transform:translateX(-50%);width:min(94%,400px);height:54px;background:#14252c;color:#d5f7ff;border:2px solid #90e9ff;box-shadow:0 3px 0 #06141c;font:900 14px system-ui;touch-action:none;cursor:pointer;overflow:hidden;padding:0}
+#guard span{display:block;font:700 11px monospace;color:#fff1c5}
+#guard i{position:absolute;bottom:0;left:0;width:100%;height:5px;transform-origin:left;background:#ff995c}
+#guard[aria-pressed=true]{background:#09556d;box-shadow:0 0 22px #73e6ff}
+.field.guarding:after{content:'';position:absolute;inset:0;pointer-events:none;z-index:6;box-shadow:inset 0 0 32px #61dfff99,inset 0 0 0 4px #83eeff}
+#orb{position:absolute;z-index:7;width:24px;height:24px;border-radius:50%;background:#fff5ac;border:4px solid #ff7636;box-shadow:0 0 0 2px #79280e,0 0 21px 7px #ff7d38;transform:translate(-50%,-50%);pointer-events:none}
 .shutter:after{content:'COVER';position:absolute;inset:0;display:grid;place-items:center;background:repeating-linear-gradient(0deg,#394334 0 10px,#252d22 10px 12px);color:#fff2bd;font:bold 11px monospace;transform:translateX(var(--slide, -101%));pointer-events:none}
 .boss[data-phase="2"]{--rim:#ffb549}
 .boss[data-phase="3"]{--rim:#ff8062}
@@ -198,6 +208,9 @@ button:focus-visible,select:focus-visible{outline:2px solid #fff3c8;outline-offs
 <div id="topomap" aria-hidden="true"></div><div id="meter" hidden></div><span id="tag" class="frame-tag" hidden></span><span id="combo" class="frame-tag" hidden></span>
 
 <div id="aim" hidden></div><div id="notice" role="status"></div>
+<div id="bossIntro" role="status" hidden><small>WARNING · DEFEND NOW</small><b>IT'S YOUR BOY</b><p>The boss fires first. Hold SHIELD or Space until the orange orb hits. Release to tap the boss between attacks.</p></div>
+<div id="orb" hidden></div>
+<button id="guard" hidden aria-pressed="false"><b id="guardLabel">HOLD SHIELD</b><span id="guardHint" aria-live="polite"></span><i id="impact"></i></button>
 <div class="panel" style="z-index:10" id="panel"><div class="sheet">
 <div class="eyebrow" id="kicker">INDIAN ARMY–INSPIRED / FIELD EXERCISE</div><h2 id="title">Select drill</h2><blockquote id="quote"><p id="quoteText"></p><small id="quoteBy"></small></blockquote>
 <div id="setup"><div id="modes" class="choices"></div><p id="rules"></p>
@@ -430,7 +443,10 @@ new ResizeObserver(backdrop).observe(field);backdrop();chooseLevel(difficulty);s
 function clearCards(){for(const t of targets)t.el.remove();targets=[]}
 function hideAim(){$('aim').hidden=true;field.classList.remove('aiming')}
 function showScreen(next){
+ if(next!=='play')releaseGuard();
+ if(next==='menu'||next==='done')resetBoss();
  state=next;backdrop();syncWeather();
+ syncGuard();
  $('topomap').hidden=next==='play';
  showMotto(next==='done'?2:next==='pause'?3:next==='play'?0:1);
  field.classList.toggle('paused',next==='pause');
@@ -555,7 +571,7 @@ function fill(){
  for(let i=0;i<count();i++)if(!targets.some(t=>t.slot===i))spawn(i,bossActive?'boss':null)
 }
 function position(t){
- const w=field.clientWidth,h=field.clientHeight-48,n=count(),wide=w>h;
+ const w=field.clientWidth,h=field.clientHeight-48-(t.kind==='boss'?66:0),n=count(),wide=w>h;
  const cw=wide?w/n:w,ch=wide?h:h/n,boss=t.kind==='boss';
  const normalSize=level.size*(mode==='Zen'?124:Math.max(64,120-12*wave-(mode==='Blitz'?18:0)));
  // Reserve the border, health track and caption outside the portrait.
@@ -577,7 +593,7 @@ function position(t){
 }
 function replace(t){
  t.el.remove();targets=targets.filter(x=>x!==t);
- if(t.kind==='boss'){bossActive=false;announce(t.hp?'Boss escaped!':'Boss cleared!');nextBoss=mode==='Survival'?elapsed+18:Infinity}
+ if(t.kind==='boss'){resetBoss();announce(t.hp?'Boss escaped!':'Boss cleared!');nextBoss=mode==='Survival'?elapsed+18:Infinity}
  fill()
 }
 function miss(decoy=false){
@@ -585,8 +601,78 @@ function miss(decoy=false){
  if(mode==='Sudden Death'){lives=0;finish()}
  else if(mode==='Survival'&&--lives<=0)finish()
 }
+const guard=$('guard'),orb=$('orb');
+let introTime=0,flight=0,cooldown=0,guardPointer=null,spaceHeld=false,launchX=0,launchY=0;
+const guarding=()=>spaceHeld||guardPointer!==null;
+function syncGuard(){
+ const live=state==='play'&&bossActive;
+ $('bossIntro').hidden=state!=='play'||!introTime;
+ guard.hidden=!live;
+ orb.hidden=!live||!flight||reduced.matches;
+ field.classList.toggle('guarding',live&&guarding());
+ guard.setAttribute('aria-pressed',String(guarding()));
+ write('guardLabel',guarding()?'SHIELD UP':'HOLD SHIELD');
+ write('guardHint',flight?(guarding()?'KEEP HOLDING':'INCOMING · BLOCK NOW'):guarding()?'RELEASE TO ATTACK':'TAP THE BOSS');
+}
+function releaseGuard(){
+ guardPointer=null;spaceHeld=false;syncGuard();
+}
+function resetBoss(){
+ bossActive=false;introTime=flight=cooldown=0;releaseGuard();
+}
+guard.addEventListener('pointerdown',e=>{
+ if(e.button!==0||guardPointer!==null)return;
+ e.preventDefault();e.stopPropagation();
+ guardPointer=e.pointerId;guard.setPointerCapture(e.pointerId);syncGuard();
+});
+for(const type of ['pointerup','pointercancel','lostpointercapture'])guard.addEventListener(type,e=>{
+ if(e.pointerId===guardPointer){guardPointer=null;syncGuard()}
+});
+document.addEventListener('keydown',e=>{
+ if(e.code==='Space'&&state==='play'&&bossActive){
+  e.preventDefault();spaceHeld=true;syncGuard();
+ }
+});
+document.addEventListener('keyup',e=>{
+ if(e.code==='Space'&&spaceHeld){spaceHeld=false;syncGuard()}
+});
+window.addEventListener('blur',releaseGuard);
+function launchOrb(){
+ const t=targets[0];
+ launchX=parseFloat(t.el.style.left)/field.clientWidth;
+ launchY=parseFloat(t.el.style.top)/field.clientHeight;
+ flight=1;syncGuard();drawOrb();
+}
+function drawOrb(){
+ const progress=1-flight;
+ orb.style.left=(launchX*flight+.5*progress)*100+'%';
+ orb.style.top=(launchY*field.clientHeight*flight+(field.clientHeight-60)*progress)+'px';
+ $('impact').style.transform='scaleX('+progress+')';
+}
+function advanceBoss(dt){
+ if(!flight){
+  if((cooldown-=dt)<=0)launchOrb();
+  return;
+ }
+ flight=Math.max(0,flight-dt/(1.5-.15*bossPhase(targets[0])));
+ drawOrb();
+ if(flight)return;
+ cooldown=1.45-.15*bossPhase(targets[0]);
+ if(guarding()){score+=100;announce('BLOCKED +100',.55)}
+ else{
+  if(mode==='Survival'||mode==='Sudden Death')miss();
+  else{streak=0;score=Math.max(0,score-250)}
+  if(state==='play')announce(mode==='Survival'?'HIT −1 LIFE':'HIT −250',.55);
+ }
+ $('impact').style.transform='scaleX(0)';syncGuard();
+}
 function advance(dt){
  noticeTime-=dt;if(noticeTime<=0)write('notice','');
+ if(introTime){
+  introTime=Math.max(0,introTime-dt);
+  if(!introTime){bossActive=true;fill();launchOrb();announce('BOSS HAS ARRIVED',.85);hud()}
+  return;
+ }
  if(delay>0){
   const prev=Math.min(3,Math.ceil(delay/.7));delay=Math.max(0,delay-dt);
   const number=Math.min(3,Math.ceil(delay/.7));
@@ -601,15 +687,16 @@ function advance(dt){
  const next=mode==='Zen'?0:Math.min(mode==='Survival'?Infinity:2,Math.floor(elapsed/(mode==='Blitz'?5:10)));
  if(timed()&&!finale&&remaining<=(mode==='Blitz'?3:5)){
   if(bossActive&&mode==='Sudden Death'){miss();return}
-  clearCards();bossActive=false;finale=true;wave=2;fill();announce('FINAL WAVE',.72);hud();return
+  clearCards();resetBoss();finale=true;wave=2;fill();announce('FINAL WAVE',.72);hud();return
  }
  if(next!==wave&&!finale&&!bossActive){
   wave=next;showMotto(wave);announce('WAVE '+(wave+1));fill();
   animate($('scene'),[{filter:'brightness(1.4)',scale:1.04},{filter:'brightness(1)',scale:1}],430)
  }
  if(mode!=='Zen'&&!finale&&!bossActive&&elapsed>=nextBoss){
-  clearCards();bossActive=true;fill();announce('BOSS HAS ARRIVED',1.2);hud();return
+  clearCards();introTime=4;hideAim();syncGuard();return
  }
+ if(bossActive){advanceBoss(dt);if(state!=='play')return}
  slow=Math.max(0,slow-dt);freeze=Math.max(0,freeze-dt);
  for(const t of [...targets]){
   if(t.shutter){
@@ -638,7 +725,7 @@ function loop(now){
  if(state==='play')raf=requestAnimationFrame(loop)
 }
 function tap(e){
- if(state!=='play'||delay>0)return;
+ if(state!=='play'||delay>0||introTime||guarding()||guard.contains(e.target))return;
  const t=targets.find(t=>t.el.contains(e.target));
  const rect=field.getBoundingClientRect(),keyboard=e.type==='click';
  if(t?.covered||(keyboard&&!t))return;
